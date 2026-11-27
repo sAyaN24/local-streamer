@@ -1,7 +1,7 @@
 import time
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from streammark_webserver.api.deps import (
     get_annotation_repo,
@@ -9,6 +9,8 @@ from streammark_webserver.api.deps import (
     get_room_repo,
     get_room_service,
     get_settings,
+    get_thumbnail_store,
+    require_publisher,
 )
 from streammark_webserver.api.room_service import RoomServiceClient, RoomServiceError
 from streammark_webserver.api.schemas import (
@@ -17,6 +19,7 @@ from streammark_webserver.api.schemas import (
     RoomResponse,
     ViewerTokenResponse,
 )
+from streammark_webserver.api.thumbnails import MAX_BYTES, ThumbnailStore, sniff_content_type
 from streammark_shared.config import Settings
 from streammark_shared.tokens import mint_broadcaster_token, mint_viewer_token
 from streammark_webserver.db.repositories import AnnotationRepository, RoomRepository
@@ -117,6 +120,7 @@ async def end_room(
     current_user: dict = Depends(get_current_user),
     room_repo: RoomRepository = Depends(get_room_repo),
     rs: RoomServiceClient = Depends(get_room_service),
+    thumbnails: ThumbnailStore = Depends(get_thumbnail_store),
 ) -> None:
     doc = await room_repo.get(room_id)
     if doc is None:
@@ -130,6 +134,42 @@ async def end_room(
             raise HTTPException(exc.status_code, str(exc)) from exc
 
     await room_repo.set_status(room_id, "ended", ended_at=time.time())
+    thumbnails.delete(room_id)
+
+
+@router.put("/{room_id}/thumbnail", status_code=204, dependencies=[Depends(require_publisher)])
+async def put_thumbnail(
+    room_id: str,
+    request: Request,
+    room_repo: RoomRepository = Depends(get_room_repo),
+    thumbnails: ThumbnailStore = Depends(get_thumbnail_store),
+) -> None:
+    doc = await room_repo.get(room_id)
+    if doc is None or doc["status"] == "ended":
+        raise HTTPException(404, f"room '{room_id}' not found or ended")
+
+    data = bytearray()
+    async for chunk in request.stream():
+        data.extend(chunk)
+        if len(data) > MAX_BYTES:
+            raise HTTPException(413, "thumbnail too large")
+    content_type = sniff_content_type(bytes(data))
+    if content_type is None:
+        raise HTTPException(415, "thumbnail must be a JPEG or PNG image")
+    thumbnails.put(room_id, bytes(data), content_type)
+
+
+@router.get("/{room_id}/thumbnail", dependencies=[Depends(get_current_user)])
+async def get_thumbnail(
+    room_id: str,
+    thumbnails: ThumbnailStore = Depends(get_thumbnail_store),
+) -> Response:
+    """Logged-in users only. 404 when there is no recent frame."""
+    item = thumbnails.get(room_id)
+    if item is None:
+        raise HTTPException(404, "no recent thumbnail")
+    data, content_type = item
+    return Response(data, media_type=content_type, headers={"Cache-Control": "no-store"})
 
 
 @router.get("/{room_id}/token", response_model=ViewerTokenResponse)

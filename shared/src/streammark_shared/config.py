@@ -50,6 +50,13 @@ class Settings(BaseSettings):
     viewer_token_ttl_minutes: int = 360
     publisher_token_ttl_minutes: int = 720
 
+    # --- Room preview images ---
+    # Where publishers upload a still of the live picture for the Rooms page. The
+    # default suits a publisher on the same machine as the Docker stack; set it to
+    # http://<server>:8080/api otherwise, or to empty to disable.
+    thumbnail_api_url: str = "http://localhost:8080/api"
+    thumbnail_interval_sec: float = 10.0
+
     # --- MongoDB ---
     mongodb_uri: str = "mongodb://localhost:27017"
     mongodb_db_name: str = "streammark"

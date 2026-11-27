@@ -62,3 +62,14 @@ export async function request(path, { method = 'GET', body, token, params } = {}
 
   return data
 }
+
+// For binary responses such as images, which request() can't parse.
+export async function requestBlob(path, { token } = {}) {
+  const url = new URL(path.replace(/^\/+/, ''), BASE_URL)
+  const response = await fetch(url, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: 'no-store',
+  })
+  if (!response.ok) throw new ApiError(response.status, response.statusText)
+  return response.blob()
+}

@@ -6,7 +6,7 @@ export default function ParticipantsList({ participants, hiddenUserIds = [], onT
   const [open, setOpen] = useState(true)
 
   return (
-    <div className="w-full overflow-hidden rounded-xl border border-slate-200 bg-white/90 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/90">
+    <div className="frosted w-full dark:bg-slate-800/80 overflow-hidden rounded-2xl shadow-lg">
       <button
         onClick={() => setOpen((o) => !o)}
         className="flex w-full items-center justify-between px-3.5 py-2.5 text-left"

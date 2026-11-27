@@ -1,26 +1,25 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, Radio, Square, Users } from 'lucide-react'
+import { ArrowLeft, Users } from 'lucide-react'
 import VideoPlaceholder from '../components/VideoPlaceholder.jsx'
 import LiveVideo from '../components/LiveVideo.jsx'
-import LocalVideoPreview from '../components/LocalVideoPreview.jsx'
-import CameraPickerModal from '../components/CameraPickerModal.jsx'
 import AnnotationOverlay from '../components/AnnotationOverlay.jsx'
 import AnnotationToolbar from '../components/AnnotationToolbar.jsx'
 import ParticipantsList from '../components/ParticipantsList.jsx'
 import PupilOverlay from '../components/PupilOverlay.jsx'
+import NetworkIndicator from '../components/NetworkIndicator.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useRoomMeta } from '../hooks/useRoomMeta.js'
 import { useLiveKitRoom } from '../hooks/useLiveKitRoom.js'
 import { useAnnotations } from '../hooks/useAnnotations.js'
 import { usePupilTracking } from '../hooks/usePupilTracking.js'
-import { getBroadcasterToken, getViewerToken } from '../api/rooms.js'
+import { getViewerToken } from '../api/rooms.js'
 import { colorForUser, initialsForName } from '../utils/userColor.js'
 
 export default function Room() {
   const { roomId } = useParams()
   const navigate = useNavigate()
-  const { user, token: authToken, isAuthenticated } = useAuth()
+  const { user, isAuthenticated } = useAuth()
 
   const { room, loading: roomLoading } = useRoomMeta(roomId)
 
@@ -37,44 +36,8 @@ export default function Room() {
     }
   }, [roomId, user?.id, user?.name])
 
-  const [isBroadcasting, setIsBroadcasting] = useState(false)
-  const [broadcasterToken, setBroadcasterToken] = useState(null)
-  const [videoDeviceId, setVideoDeviceId] = useState(null)
-  const [videoDevices, setVideoDevices] = useState([])
-  const [showDevicePicker, setShowDevicePicker] = useState(false)
-
-  const handleGoLive = async () => {
-    try {
-      // Trigger permission prompt so enumerateDevices returns labels
-      await navigator.mediaDevices.getUserMedia({ video: true }).then((s) => s.getTracks().forEach((t) => t.stop()))
-      const all = await navigator.mediaDevices.enumerateDevices()
-      const cams = all.filter((d) => d.kind === 'videoinput')
-      const res = await getBroadcasterToken(roomId, authToken)
-      setBroadcasterToken(res)
-      if (cams.length > 1) {
-        setVideoDevices(cams)
-        setShowDevicePicker(true)
-      } else {
-        setVideoDeviceId(cams[0]?.deviceId ?? null)
-        setIsBroadcasting(true)
-      }
-    } catch {
-      // camera permission denied or network error — stay as viewer
-    }
-  }
-
-  const handleDeviceSelected = (deviceId) => {
-    setVideoDeviceId(deviceId)
-    setShowDevicePicker(false)
-    setIsBroadcasting(true)
-  }
-
-  const handleStop = () => setIsBroadcasting(false)
-
-  const activeToken = isBroadcasting && broadcasterToken ? broadcasterToken : viewerToken
-
-  const { room: liveKitRoom, status: connectionStatus, videoTrack, remoteParticipants, localParticipant, localVideoTrack } =
-    useLiveKitRoom({ url: activeToken?.url, token: activeToken?.token, publishWebcam: isBroadcasting, videoDeviceId })
+  const { room: liveKitRoom, status: connectionStatus, videoTrack, remoteParticipants, localParticipant } =
+    useLiveKitRoom({ url: viewerToken?.url, token: viewerToken?.token })
 
   const localIdentity = localParticipant?.identity
   const pupil = usePupilTracking({ room: liveKitRoom })
@@ -126,11 +89,11 @@ export default function Room() {
   if (!roomLoading && room === null) {
     return (
       <div className="flex h-screen flex-col items-center justify-center gap-4 bg-slate-950 text-center">
-        <p className="text-lg font-semibold text-white">Room not found</p>
+        <p className="text-3xl font-semibold tracking-tight text-white">Room not found</p>
         <p className="text-sm text-slate-400">This room doesn’t exist or has been removed.</p>
         <button
           onClick={() => navigate('/dashboard')}
-          className="rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-600"
+          className="btn-primary"
         >
           Back to dashboard
         </button>
@@ -140,11 +103,11 @@ export default function Room() {
 
   return (
     <div className="flex h-screen flex-col bg-slate-950">
-      <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900 px-3 sm:px-4">
+      <header className="relative z-20 flex h-14 shrink-0 items-center justify-between border-b border-white/10 bg-slate-900/80 px-3 backdrop-blur-xl sm:px-4">
         <div className="flex min-w-0 items-center gap-3">
           <button
             onClick={() => navigate(isAuthenticated ? '/dashboard' : '/')}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-slate-400 hover:bg-slate-800 hover:text-white"
             aria-label="Leave room"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -156,33 +119,17 @@ export default function Room() {
             <p className="truncate text-xs text-slate-400">Hosted by {room?.host_name ?? 'Unknown host'}</p>
           </div>
           {room?.status === 'live' && (
-            <span className="ml-1 hidden shrink-0 items-center gap-1.5 rounded-full bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white sm:flex">
+            <span className="ml-1 hidden shrink-0 items-center gap-1.5 rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-semibold text-white sm:flex">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" /> LIVE
             </span>
           )}
         </div>
 
         <div className="flex items-center gap-2">
-          {isAuthenticated && (
-            isBroadcasting ? (
-              <button
-                onClick={handleStop}
-                className="flex items-center gap-1.5 rounded-lg bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 sm:text-sm"
-              >
-                <Square className="h-3 w-3 fill-current" /> Stop
-              </button>
-            ) : (
-              <button
-                onClick={handleGoLive}
-                className="flex items-center gap-1.5 rounded-lg bg-brand-500 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-600 sm:text-sm"
-              >
-                <Radio className="h-3.5 w-3.5" /> Go Live
-              </button>
-            )
-          )}
+          <NetworkIndicator room={liveKitRoom} status={connectionStatus} videoTrack={videoTrack} />
           <button
             onClick={() => setPanelOpen((o) => !o)}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800 sm:text-sm"
+            className="flex items-center gap-1.5 rounded-full bg-white/10 px-3.5 py-1.5 text-xs text-slate-200 hover:bg-white/20 sm:text-sm"
           >
             <Users className="h-3.5 w-3.5" /> {participants.length}
           </button>
@@ -223,8 +170,6 @@ export default function Room() {
             />
           </div>
 
-          {localVideoTrack && <LocalVideoPreview track={localVideoTrack} />}
-
           {panelOpen && (
             <div className="absolute right-3 top-3 w-56 sm:right-4 sm:top-4 sm:w-64">
               <ParticipantsList
@@ -247,13 +192,6 @@ export default function Room() {
           />
         </div>
       </div>
-      {showDevicePicker && (
-        <CameraPickerModal
-          devices={videoDevices}
-          onSelect={handleDeviceSelected}
-          onCancel={() => setShowDevicePicker(false)}
-        />
-      )}
     </div>
   )
 }

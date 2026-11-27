@@ -18,23 +18,19 @@ export default function Dashboard() {
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
       <Navbar />
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Rooms</h1>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-              Join a live session or catch up on a past one.
-            </p>
-          </div>
+      <main className="mx-auto max-w-5xl px-4 pb-24 pt-16 sm:px-6">
+        <div className="text-center">
+          <h1 className="headline">Rooms</h1>
+          <p className="subhead mt-3">Join a live session or catch up on a past one.</p>
         </div>
 
-        <div className="relative mt-6 max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+        <div className="relative mx-auto mt-8 max-w-md">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search rooms or hosts…"
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white"
+            className="h-11 w-full rounded-full border border-transparent bg-white pl-11 pr-4 text-[15px] text-slate-900 outline-none transition-shadow focus:border-brand-500 focus:ring-4 focus:ring-brand-500/20 dark:bg-slate-900 dark:text-white"
           />
         </div>
 
@@ -47,7 +43,7 @@ export default function Dashboard() {
             <p className="text-sm text-rose-600 dark:text-rose-400">Couldn’t load rooms.</p>
             <button
               onClick={refresh}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              className="btn-secondary"
             >
               Retry
             </button>
@@ -56,7 +52,7 @@ export default function Dashboard() {
 
         {!loading && !error && (
           <>
-            <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {filtered.map((room) => (
                 <RoomCard key={room.id} room={toRoomCardProps(room)} />
               ))}

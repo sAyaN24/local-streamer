@@ -9,6 +9,7 @@ from streammark_webserver.api.routes.admin import router as admin_router
 from streammark_webserver.api.routes.auth import router as auth_router
 from streammark_webserver.api.routes.health import router as health_router
 from streammark_webserver.api.routes.rooms import router as rooms_router
+from streammark_webserver.api.thumbnails import ThumbnailStore
 from streammark_shared.config import get_settings
 from streammark_shared.logging_setup import configure_logging
 from streammark_webserver.db.client import create_client, ensure_indexes, get_database
@@ -33,6 +34,7 @@ async def lifespan(app: FastAPI):
     app.state.annotation_repo = AnnotationRepository(db)
 
     app.state.settings = settings
+    app.state.thumbnails = ThumbnailStore()
     try:
         yield
     finally:

@@ -6,10 +6,6 @@ export default function VideoPlaceholder({ label = 'Waiting for stream…', clas
   return (
     <div
       className={`relative flex h-full w-full items-center justify-center overflow-hidden rounded-xl bg-slate-900 ${className}`}
-      style={{
-        backgroundImage:
-          'repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 12px)',
-      }}
     >
       <div className="flex flex-col items-center gap-3 text-slate-500">
         <VideoOff className="h-10 w-10" strokeWidth={1.5} />

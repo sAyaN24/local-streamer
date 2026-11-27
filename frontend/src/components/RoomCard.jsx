@@ -1,14 +1,15 @@
 import { Link } from 'react-router-dom'
-import { Radio, Users, Clock } from 'lucide-react'
+import { Users, Clock } from 'lucide-react'
+import RoomThumbnail from './RoomThumbnail.jsx'
 
 const STATUS_STYLES = {
-  live: 'bg-rose-500 text-white',
-  scheduled: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300',
-  ended: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400',
+  live: 'text-rose-600 dark:text-rose-400',
+  scheduled: 'text-orange-700 dark:text-orange-400',
+  ended: 'text-slate-500 dark:text-slate-400',
 }
 
 const STATUS_LABEL = {
-  live: 'LIVE',
+  live: 'Live',
   scheduled: 'Scheduled',
   ended: 'Ended',
 }
@@ -17,43 +18,37 @@ export default function RoomCard({ room }) {
   const isLive = room.status === 'live'
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
-      <div className="relative flex h-32 items-center justify-center bg-slate-900">
-        <Radio className="h-8 w-8 text-slate-600" strokeWidth={1.5} />
-        <span
-          className={`absolute left-2.5 top-2.5 flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold tracking-wide ${STATUS_STYLES[room.status]}`}
-        >
-          {isLive && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />}
+    <div className="tile flex flex-col overflow-hidden text-center transition duration-500 ease-out hover:scale-[1.02] hover:shadow-[0_8px_30px_rgba(0,0,0,0.12)]">
+      <div className="flex flex-1 flex-col items-center px-6 pt-8">
+        <p className={`flex items-center gap-1.5 text-xs font-semibold ${STATUS_STYLES[room.status]}`}>
+          {isLive && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />}
           {STATUS_LABEL[room.status]}
-        </span>
-      </div>
-
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <div>
-          <h3 className="line-clamp-2 font-semibold text-slate-900 dark:text-white">{room.title}</h3>
-          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">Hosted by {room.host}</p>
-        </div>
-
-        <div className="mt-auto flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-          <span className="flex items-center gap-1">
-            <Users className="h-3.5 w-3.5" /> {room.viewers}
-          </span>
-          <span className="flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" /> {room.startedAt}
-          </span>
-        </div>
+        </p>
+        <h3 className="mt-1.5 line-clamp-2 text-2xl font-semibold leading-tight tracking-tight text-slate-900 dark:text-white">
+          {room.title}
+        </h3>
+        <p className="mt-1.5 text-[15px] text-slate-500 dark:text-slate-400">Hosted by {room.host}</p>
 
         <Link
           to={`/room/${room.id}`}
           aria-disabled={room.status === 'ended'}
-          className={`mt-1 rounded-lg px-3 py-2 text-center text-sm font-semibold transition-colors ${
-            room.status === 'ended'
-              ? 'pointer-events-none bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-600'
-              : 'bg-brand-500 text-white hover:bg-brand-600'
-          }`}
+          className={`btn-primary mt-4 ${room.status === 'ended' ? 'pointer-events-none !bg-slate-100 !text-slate-500 dark:!bg-slate-800 dark:!text-slate-400' : ''}`}
         >
           {isLive ? 'Join stream' : room.status === 'scheduled' ? 'View details' : 'Stream ended'}
         </Link>
+      </div>
+
+      <div className="mx-4 mt-6">
+        <RoomThumbnail roomId={room.id} status={room.status} />
+      </div>
+
+      <div className="flex items-center justify-center gap-5 py-4 text-xs text-slate-500 dark:text-slate-400">
+        <span className="flex items-center gap-1">
+          <Users className="h-3.5 w-3.5" /> {room.viewers}
+        </span>
+        <span className="flex items-center gap-1">
+          <Clock className="h-3.5 w-3.5" /> {room.startedAt}
+        </span>
       </div>
     </div>
   )

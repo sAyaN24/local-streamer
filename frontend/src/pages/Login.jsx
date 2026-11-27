@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AuthCard from '../components/AuthCard.jsx'
+import Field from '../components/Field.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { ApiError } from '../api/client.js'
 
@@ -41,7 +42,6 @@ export default function Login() {
         <Field
           label="Email"
           type="email"
-          placeholder="you@example.com"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -49,34 +49,21 @@ export default function Login() {
         <Field
           label="Password"
           type="password"
-          placeholder="••••••••"
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
 
-        {error && <p className="text-sm text-rose-600 dark:text-rose-400">{error}</p>}
+        {error && <p className="text-center text-sm text-rose-600 dark:text-rose-400">{error}</p>}
 
         <button
           type="submit"
           disabled={submitting}
-          className="mt-2 rounded-lg bg-brand-500 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-primary mt-3 h-12 text-[17px]"
         >
           {submitting ? 'Logging in…' : 'Log in'}
         </button>
       </form>
     </AuthCard>
-  )
-}
-
-function Field({ label, ...props }) {
-  return (
-    <label className="flex flex-col gap-1.5 text-sm">
-      <span className="font-medium text-slate-700 dark:text-slate-300">{label}</span>
-      <input
-        {...props}
-        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-white"
-      />
-    </label>
   )
 }

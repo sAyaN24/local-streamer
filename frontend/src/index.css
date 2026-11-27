@@ -8,8 +8,45 @@
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100;
-    font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+    @apply bg-slate-50 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-50;
+    letter-spacing: -0.011em;
+  }
+}
+
+@layer components {
+  /* Apple-style pill buttons: regular weight, flat blue. */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full bg-brand-500 px-5 py-2 text-[15px] font-normal text-white transition-colors hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-40;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full border border-brand-700 px-4 py-1.5 text-sm font-normal text-brand-700 transition-colors hover:bg-brand-700 hover:text-white dark:border-brand-400 dark:text-brand-400 dark:hover:bg-brand-400 dark:hover:text-black;
+  }
+
+  /* Borderless tile that sits on the grey page background. */
+  .tile {
+    @apply rounded-[28px] bg-white dark:bg-slate-900;
+  }
+
+  /* Translucent, blurred surface used for the nav bar and floating panels. */
+  .frosted {
+    @apply bg-white/75 backdrop-blur-xl backdrop-saturate-150 dark:bg-slate-900/75;
+  }
+
+  .field {
+    @apply h-14 w-full rounded-xl border border-slate-300 bg-white px-4 pb-1.5 pt-5 text-[17px] text-slate-900 outline-none transition-shadow focus:border-brand-500 focus:ring-4 focus:ring-brand-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-white;
+  }
+
+  .field-label {
+    @apply pointer-events-none absolute left-4 top-2 text-xs text-slate-500 transition-all dark:text-slate-400;
+  }
+
+  .headline {
+    @apply text-5xl font-semibold tracking-[-0.025em] sm:text-6xl;
+  }
+
+  .subhead {
+    @apply text-xl text-slate-500 dark:text-slate-400 sm:text-2xl;
   }
 }
 

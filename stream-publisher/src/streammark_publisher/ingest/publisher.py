@@ -12,7 +12,8 @@ from streammark_publisher.ingest.capture import CaptureDevice, CaptureError, Cap
 from streammark_publisher.ingest.frame_convert import bgr_to_rgba_frame
 from streammark_publisher.ingest.metrics import IngestMetrics
 from streammark_publisher.ingest.pupil import PupilTracker
-from streammark_publisher.ingest.reconnect import ConnectionSupervisor
+from streammark_publisher.ingest.reconnect import ConnectionState, ConnectionSupervisor
+from streammark_publisher.ingest.thumbnail import ThumbnailUploader
 
 logger = logging.getLogger(__name__)
 
@@ -52,6 +53,7 @@ class PublisherSession:
         self._capture_stop = threading.Event()
         self._capture_thread: threading.Thread | None = None
         self._supervisor = ConnectionSupervisor(settings, room_name, self._identity)
+        self._thumbnails = ThumbnailUploader(settings, room_name, self._identity)
 
         self._pupil_tracker = PupilTracker(
             min_detect_interval_sec=settings.pupil_detect_min_interval_sec,
@@ -119,6 +121,9 @@ class PublisherSession:
                 continue
 
             assert device.profile is not None
+            # Only while on air: a preview of a stream nobody can join would mislead.
+            if self._supervisor.state == ConnectionState.CONNECTED:
+                self._thumbnails.offer(bgr, device.crop_box)
             if self._settings.pupil_detection_enabled:
                 self._update_pupil(bgr, device)
             frame = bgr_to_rgba_frame(bgr, device.profile.width, device.profile.height)
